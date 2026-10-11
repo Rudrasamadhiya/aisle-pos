@@ -1,0 +1,9 @@
+# Netlify site for @aisle/cashier.
+# In the Netlify UI: Base directory = (empty, repo root), Package directory = apps/cashier.
+# Netlify detects Next.js and adds its Next runtime automatically.
+[build]
+  command = "npm run build -w @aisle/cashier"
+  publish = "apps/cashier/.next"
+
+[build.environment]
+  NODE_VERSION = "22"

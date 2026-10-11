@@ -1,0 +1,9 @@
+# Netlify site for @aisle/admin.
+# In the Netlify UI: Base directory = (empty, repo root), Package directory = apps/admin.
+# Netlify detects Next.js and adds its Next runtime automatically.
+[build]
+  command = "npm run build -w @aisle/admin"
+  publish = "apps/admin/.next"
+
+[build.environment]
+  NODE_VERSION = "22"

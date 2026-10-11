@@ -1,0 +1,36 @@
+{
+  "name": "@aisle/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Framework-free domain layer: money, GST, cart arithmetic, pricing, loyalty, barcode validation, cart-QR tokens, product enrichment.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./money": "./src/money/index.ts",
+    "./tax": "./src/tax/index.ts",
+    "./cart": "./src/cart/index.ts",
+    "./pricing": "./src/pricing/index.ts",
+    "./loyalty": "./src/loyalty/index.ts",
+    "./tokens": "./src/tokens/index.ts",
+    "./enrichment": "./src/enrichment/index.ts",
+    "./types": "./src/types/index.ts",
+    "./barcode": "./src/barcode.ts",
+    "./ids": "./src/ids.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "tsx --test src/core.test.ts"
+  },
+  "dependencies": {
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "typescript": "5.7.3",
+    "tsx": "4.19.2"
+  }
+}

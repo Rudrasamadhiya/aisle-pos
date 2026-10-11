@@ -1,0 +1,37 @@
+{
+  "name": "@aisle/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MongoDB data layer: schema validators, indexes, views, migrations, transactional services, change-stream realtime, seed data.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./services/*": "./src/services/*.ts",
+    "./realtime": "./src/realtime.ts",
+    "./http": "./src/http.ts",
+    "./demo-accounts": "./src/seed/demo-accounts.ts"
+  },
+  "scripts": {
+    "migrate": "tsx src/migrations/run.ts",
+    "seed": "tsx src/seed/run.ts",
+    "rollup": "tsx src/jobs/rollup.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "tsx --test src/db.test.ts",
+    "check": "tsx src/check.ts"
+  },
+  "dependencies": {
+    "@aisle/core": "1.0.0",
+    "@node-rs/argon2": "2.0.2",
+    "mongodb": "6.12.0",
+    "dotenv": "16.4.7",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
+}

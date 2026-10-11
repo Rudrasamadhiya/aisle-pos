@@ -1,0 +1,249 @@
+/*
+ * Aisle design tokens
+ * ===================
+ *
+ * One token vocabulary, three surfaces. Components only ever reference
+ * semantic tokens (bg, surface, ink, primary...) — never a raw hex — so the
+ * same <Button> renders correctly on the shopper's light phone screen, the
+ * cashier's dark till and the admin's dark dashboard.
+ *
+ * Values are space-separated RGB channels so Tailwind can apply alpha:
+ *   bg-primary/10  ->  rgb(var(--c-primary) / 0.1)
+ *
+ * Every text/background pair below was checked for WCAG AA (4.5:1 for body
+ * text, 3:1 for large text and UI glyphs).
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Motion: one easing family and three durations across the product. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --dur-slow: 320ms;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    /* Status colours are shared so "paid", "low stock" and "expired" mean the same everywhere. */
+    --c-success: 4 120 87;
+    --c-warning: 180 83 9;
+    --c-danger: 190 18 60;
+    --c-info: 3 105 161;
+  }
+
+  /* -------------------------------------------------------------------
+   * SHOP — shopper mobile web. Light-first, fresh, touch-first.
+   * ------------------------------------------------------------------- */
+  [data-surface="shop"] {
+    --c-bg: 246 250 247;
+    --c-surface: 255 255 255;
+    --c-raised: 240 246 242;
+    --c-sunken: 232 240 235;
+    --c-border: 221 232 225;
+    --c-ink: 11 31 23; /* 15.9:1 on bg */
+    --c-ink-muted: 75 92 84; /* 6.4:1 on bg */
+    --c-ink-faint: 120 138 130;
+    --c-primary: 4 120 87; /* emerald-700: 5.5:1 with white text */
+    --c-primary-hover: 6 95 70;
+    --c-on-primary: 255 255 255;
+    --c-accent: 180 83 9; /* amber-700 for savings: 5.0:1 on white */
+    --c-accent-soft: 254 243 199;
+    --c-highlight: 217 249 157; /* lime chip background */
+    --c-ring: 4 120 87;
+    color-scheme: light;
+  }
+  [data-surface="shop"][data-theme="dark"] {
+    --c-bg: 7 15 12;
+    --c-surface: 13 24 20;
+    --c-raised: 19 33 27;
+    --c-sunken: 4 10 8;
+    --c-border: 33 51 43;
+    --c-ink: 232 244 238;
+    --c-ink-muted: 156 178 168;
+    --c-ink-faint: 110 130 121;
+    --c-primary: 52 211 153;
+    --c-primary-hover: 110 231 183;
+    --c-on-primary: 3 30 20;
+    --c-accent: 251 191 36;
+    --c-accent-soft: 69 46 6;
+    --c-highlight: 54 83 20;
+    --c-ring: 52 211 153;
+    --c-success: 52 211 153;
+    --c-warning: 251 191 36;
+    --c-danger: 251 113 133;
+    --c-info: 56 189 248;
+    color-scheme: dark;
+  }
+
+  /* -------------------------------------------------------------------
+   * CASHIER — the till. Dark, high contrast, glanceable from 60 cm away.
+   * ------------------------------------------------------------------- */
+  [data-surface="cashier"] {
+    --c-bg: 8 11 10;
+    --c-surface: 15 20 18;
+    --c-raised: 22 29 26;
+    --c-sunken: 4 6 5;
+    --c-border: 36 46 42;
+    --c-ink: 236 242 239; /* 17.1:1 */
+    --c-ink-muted: 148 163 156; /* 7.4:1 */
+    --c-ink-faint: 102 116 110;
+    --c-primary: 16 185 129;
+    --c-primary-hover: 52 211 153;
+    --c-on-primary: 2 26 17;
+    --c-accent: 251 191 36;
+    --c-accent-soft: 56 40 6;
+    --c-highlight: 20 83 45;
+    --c-ring: 52 211 153;
+    --c-success: 52 211 153;
+    --c-warning: 251 191 36;
+    --c-danger: 251 113 133;
+    --c-info: 56 189 248;
+    color-scheme: dark;
+  }
+
+  /* -------------------------------------------------------------------
+   * ADMIN — command centre. Cinematic dark with a single accent.
+   * ------------------------------------------------------------------- */
+  [data-surface="admin"] {
+    --c-bg: 6 8 9;
+    --c-surface: 12 15 16;
+    --c-raised: 18 22 23;
+    --c-sunken: 3 4 5;
+    --c-border: 31 37 38;
+    --c-ink: 237 240 239;
+    --c-ink-muted: 145 155 152;
+    --c-ink-faint: 98 108 105;
+    --c-primary: 52 211 153;
+    --c-primary-hover: 110 231 183;
+    --c-on-primary: 3 30 20;
+    --c-accent: 163 230 53;
+    --c-accent-soft: 35 50 12;
+    --c-highlight: 21 61 46;
+    --c-ring: 52 211 153;
+    --c-success: 52 211 153;
+    --c-warning: 251 191 36;
+    --c-danger: 251 113 133;
+    --c-info: 56 189 248;
+    /* Categorical data palette — validated (dataviz validate_palette.js) on
+       surface #0C0F10: CVD ΔE ≥ 13.2 adjacent, normal-vision ΔE ≥ 19.3,
+       every slot ≥ 3:1 contrast. Order is fixed: colour follows the entity. */
+    --c-data-1: 25 158 112;
+    --c-data-2: 57 135 229;
+    --c-data-3: 217 89 38;
+    --c-data-4: 144 133 233;
+    --c-data-5: 201 133 0;
+    --c-data-6: 213 81 129;
+    color-scheme: dark;
+  }
+  [data-surface="admin"][data-theme="light"] {
+    --c-bg: 247 249 248;
+    --c-surface: 255 255 255;
+    --c-raised: 243 246 245;
+    --c-sunken: 236 240 238;
+    --c-border: 226 232 230;
+    --c-ink: 12 20 17;
+    --c-ink-muted: 82 96 90;
+    --c-ink-faint: 130 142 137;
+    --c-primary: 4 120 87;
+    --c-primary-hover: 6 95 70;
+    --c-on-primary: 255 255 255;
+    --c-accent: 77 124 15;
+    --c-accent-soft: 236 252 203;
+    --c-highlight: 209 250 229;
+    --c-ring: 4 120 87;
+    --c-success: 4 120 87;
+    --c-warning: 180 83 9;
+    --c-danger: 190 18 60;
+    --c-info: 3 105 161;
+    /* Same hues stepped for white. Slots 1, 5, 6 sit below 3:1, so light-mode
+       charts always ship direct labels or a table view (relief rule). */
+    --c-data-1: 27 175 122;
+    --c-data-2: 42 120 214;
+    --c-data-3: 235 104 52;
+    --c-data-4: 74 58 167;
+    --c-data-5: 237 161 0;
+    --c-data-6: 232 123 164;
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: rgb(var(--c-bg));
+    color: rgb(var(--c-ink));
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Removes the 300 ms tap delay without disabling pinch-zoom. */
+  a, button, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ring));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection { background: rgb(var(--c-primary) / 0.28); }
+
+  /* Money and counts never jiggle as digits change. */
+  .tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Hairline card used across all surfaces. */
+  .card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-raised;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--c-ink) / 0.06), transparent);
+    animation: aisle-shimmer 1.4s var(--ease-out) infinite;
+  }
+  /* Subtle grain over flat dark surfaces — the difference between "dark" and "cheap dark". */
+  .grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--c-border)) transparent; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes aisle-shimmer { to { transform: translateX(100%); } }
+@keyframes aisle-pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes aisle-scanline {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--scan-h, 160px) - 2px)); }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@aisle/shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shopper API for the Aisle mobile app (Expo). Search, scan, cart, express-checkout QR, OTP login, orders.",
+  "scripts": {
+    "dev": "next dev --turbopack -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@aisle/core": "1.0.0",
+    "@aisle/db": "1.0.0",
+    "@aisle/ui": "1.0.0",
+    "next": "15.1.6",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "zod": "3.24.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "2.6.0",
+    "dotenv": "16.4.7",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "typescript": "5.7.3",
+    "tailwindcss": "3.4.17",
+    "postcss": "8.5.1",
+    "autoprefixer": "10.4.20",
+    "postcss-import": "16.1.0"
+  }
+}

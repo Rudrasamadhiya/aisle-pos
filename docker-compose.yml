@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# Aisle POS — local infrastructure
+#
+# MongoDB runs as a SINGLE-NODE REPLICA SET, not a standalone server.
+# This is deliberate and required: multi-document ACID transactions and
+# change streams are only available on a replica set. The checkout flow
+# writes to sales, sale_items, stock_ledger, inventory and loyalty in ONE
+# transaction — on a standalone mongod that is impossible.
+#
+# The healthcheck below self-initiates the replica set on first boot, so
+# there is no manual `rs.initiate()` step.
+# ---------------------------------------------------------------------------
+name: aisle-pos
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: aisle-mongo
+    restart: unless-stopped
+    command:
+      - "--replSet"
+      - "rs0"
+      - "--bind_ip_all"
+      - "--port"
+      - "27017"
+      - "--wiredTigerCacheSizeGB"
+      - "1"
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    healthcheck:
+      # Idempotent: initiates rs0 if absent, otherwise just reports status.
+      # `host: localhost:27017` keeps the replica-set member address valid
+      # both inside the container and from the Windows host.
+      test: |
+        mongosh --port 27017 --quiet --eval "
+          try {
+            rs.status().ok
+          } catch (e) {
+            rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok
+          }
+        "
+      interval: 5s
+      timeout: 30s
+      start_period: 10s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: aisle-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Browser GUI for the database — useful for demos and vivas, so you can
+  # show collections, documents and indexes without a CLI.
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: aisle-mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: "mongodb://mongo:27017/?directConnection=true"
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+      ME_CONFIG_SITE_BASEURL: /
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  mongo-config:
+  redis-data:

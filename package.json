@@ -1,0 +1,48 @@
+{
+  "name": "aisle-pos",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aisle — a production-grade multi-surface point-of-sale platform (cashier terminal, admin command center, shopper web app)",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/cashier",
+    "apps/admin",
+    "apps/shop"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:nuke": "docker compose down -v",
+    "db:logs": "docker compose logs -f mongo",
+    "db:migrate": "npm run migrate -w @aisle/db",
+    "db:seed": "npm run seed -w @aisle/db",
+    "db:reset": "npm run migrate -w @aisle/db -- --fresh && npm run seed -w @aisle/db",
+    "db:studio": "echo \"Mongo Express -> http://localhost:8081  (user: admin / pass: admin)\"",
+    "bootstrap": "npm install && npm run db:up && node scripts/wait-for-mongo.mjs && npm run db:reset",
+    "dev": "node scripts/dev.mjs",
+    "dev:cashier": "npm run dev -w @aisle/cashier",
+    "dev:admin": "npm run dev -w @aisle/admin",
+    "dev:shop": "npm run dev -w @aisle/shop",
+    "build": "npm run build -w @aisle/core && npm run build -w @aisle/db && npm run build -w @aisle/ui && npm run build -w @aisle/cashier && npm run build -w @aisle/admin && npm run build -w @aisle/shop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:local": "node scripts/mongo-local.mjs",
+    "db:wait": "node scripts/wait-for-mongo.mjs",
+    "db:check": "npm run check -w @aisle/db",
+    "dev:mobile": "cd apps/mobile && npx expo start"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "concurrently": "9.1.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "mongodb": "6.12.0"
+  },
+  "overrides": {
+    "react-is": "19.0.0"
+  }
+}

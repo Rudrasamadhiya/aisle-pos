@@ -1,0 +1,25 @@
+# Netlify site for the shopper app's web build (the same app as on the phone).
+# In the Netlify UI: Base directory = apps/mobile (it is not an npm workspace).
+# Set EXPO_PUBLIC_API_URL to the shopper API site, e.g. https://aisle-shop.netlify.app
+[build]
+  command = "npx expo export -p web && node scripts/netlify-routes.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Dynamic routes are exported as one template page each; serve it for every id.
+[[redirects]]
+  from = "/product/*"
+  to = "/product/_route.html"
+  status = 200
+
+[[redirects]]
+  from = "/category/*"
+  to = "/category/_route.html"
+  status = 200
+
+[[redirects]]
+  from = "/order/*"
+  to = "/order/_route.html"
+  status = 200
