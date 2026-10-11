@@ -516,3 +516,94 @@ export async function browseCategory(storeId: string, slug: string, limit = 60):
   cards.sort((a, b) => Number(a.stock.state === "out_of_stock") - Number(b.stock.state === "out_of_stock"));
   return { category, products: cards };
 }
+
+// ---------------------------------------------------------------------------
+// Store directory: "what is in each aisle?"
+// ---------------------------------------------------------------------------
+
+export interface AisleSummary {
+  code: string;
+  name: string;
+  sequence: number;
+  productCount: number;
+  /** The aisle's biggest categories, largest first — "Milk, Curd, Butter". */
+  categories: string[];
+}
+
+/**
+ * One row per aisle with how many live products sit there and what kinds.
+ * A single pipeline: planograms → shelves → products, grouped twice (by
+ * aisle+category, then by aisle) so the category ranking happens in the DB.
+ */
+export async function aisleDirectory(storeId: string): Promise<AisleSummary[]> {
+  const [planograms, aisles, categories] = await Promise.all([col<Planogram>("planograms"), col<Aisle>("aisles"), col<Category>("categories")]);
+  const [rows, aisleRows] = await Promise.all([
+    planograms
+      .aggregate<{ _id: string; productCount: number; cats: Array<{ id: string; n: number }> }>([
+        { $match: { storeId, isPrimaryLocation: true } },
+        { $lookup: { from: "shelves", localField: "shelfId", foreignField: "_id", as: "shelf", pipeline: [{ $project: { aisleId: 1 } }] } },
+        { $unwind: "$shelf" },
+        {
+          $lookup: {
+            from: "products",
+            localField: "productId",
+            foreignField: "_id",
+            as: "product",
+            pipeline: [{ $match: LIVE }, { $project: { categoryId: 1 } }],
+          },
+        },
+        { $unwind: "$product" },
+        { $group: { _id: { aisleId: "$shelf.aisleId", categoryId: "$product.categoryId" }, n: { $sum: 1 } } },
+        { $sort: { n: -1 } },
+        { $group: { _id: "$_id.aisleId", productCount: { $sum: "$n" }, cats: { $push: { id: "$_id.categoryId", n: "$n" } } } },
+      ])
+      .toArray(),
+    aisles.find({ storeId }).sort({ sequence: 1 }).toArray(),
+  ]);
+  const catIds = [...new Set(rows.flatMap((r) => r.cats.map((c) => c.id)))];
+  const catNames = new Map(
+    (await categories.find({ _id: { $in: catIds } }, { projection: { name: 1 } }).toArray()).map((c) => [c._id, c.name]),
+  );
+  const byAisle = new Map(rows.map((r) => [r._id, r]));
+  return aisleRows.map((a) => {
+    const r = byAisle.get(a._id);
+    return {
+      code: a.code,
+      name: a.name,
+      sequence: a.sequence,
+      productCount: r?.productCount ?? 0,
+      categories: (r?.cats ?? []).slice(0, 4).map((c) => catNames.get(c.id)).filter((n): n is string => Boolean(n)),
+    };
+  });
+}
+
+export interface AisleShelf {
+  shelfCode: string;
+  bay: number;
+  level: number;
+  side: "left" | "right";
+  products: ProductCard[];
+}
+
+/** Everything in one aisle, shelf by shelf, in walking order (bay, then side, then floor up). */
+export async function aisleContents(storeId: string, aisleCode: string): Promise<{ aisle: { code: string; name: string }; shelves: AisleShelf[] } | null> {
+  const [aisles, shelves, planograms, products] = await Promise.all([col<Aisle>("aisles"), col<Shelf>("shelves"), col<Planogram>("planograms"), col<Product>("products")]);
+  const aisle = await aisles.findOne({ storeId, code: aisleCode.toUpperCase() });
+  if (!aisle) return null;
+  const shelfRows = await shelves.find({ storeId, aisleId: aisle._id }).sort({ bay: 1, side: 1, level: 1 }).toArray();
+  const placements = await planograms
+    .find({ storeId, isPrimaryLocation: true, shelfId: { $in: shelfRows.map((s) => s._id) } }, { projection: { productId: 1, shelfId: 1 } })
+    .toArray();
+  const live = await products.find({ ...LIVE, _id: { $in: placements.map((p) => p.productId) } }).toArray();
+  const cards = new Map((await toCards(storeId, live)).map((c) => [c.id, c]));
+  const out: AisleShelf[] = [];
+  for (const s of shelfRows) {
+    const here = placements
+      .filter((p) => p.shelfId === s._id)
+      .map((p) => cards.get(p.productId))
+      .filter((c): c is ProductCard => Boolean(c))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    if (here.length > 0) out.push({ shelfCode: s.code, bay: s.bay, level: s.level, side: s.side, products: here });
+  }
+  return { aisle: { code: aisle.code, name: aisle.name }, shelves: out };
+}

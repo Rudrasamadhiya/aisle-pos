@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import type { FloorAisle, ShelfLocation } from "@/lib/types";
@@ -20,6 +20,8 @@ export function StoreMap({
   target,
   highlightCodes = [],
   height = 220,
+  selectedCode = null,
+  onAislePress,
 }: {
   width: number;
   depth: number;
@@ -28,6 +30,10 @@ export function StoreMap({
   /** Extra aisles to tint (e.g. every aisle on the shopping list). */
   highlightCodes?: string[];
   height?: number;
+  /** An aisle picked on the store directory (highlighted like a target, no pin). */
+  selectedCode?: string | null;
+  /** Makes every aisle tappable. */
+  onAislePress?: (code: string) => void;
 }) {
   const { c, isDark } = useTheme();
   const pad = 1;
@@ -78,7 +84,7 @@ export function StoreMap({
           )}
 
           {aisles.map((a) => {
-            const isTarget = a.code === target?.aisleCode;
+            const isTarget = a.code === target?.aisleCode || a.code === selectedCode;
             const isListed = highlightCodes.includes(a.code);
             return (
               <G key={a.id}>
@@ -107,6 +113,18 @@ export function StoreMap({
           <Rect x={entrance.x - 1.6} y={depth - 0.25} width={3.2} height={0.5} rx={0.2} fill={c.accent} />
           <SvgText x={entrance.x} y={depth - 0.9} fontSize={0.7} fill={c.inkMuted} textAnchor="middle">Entrance</SvgText>
         </Svg>
+        {onAislePress &&
+          aisles.map((a) => (
+            // Generous touch target: the aisle plus its label and a little floor either side.
+            <Pressable
+              key={a.id}
+              onPress={() => onAislePress(a.code)}
+              accessibilityRole="button"
+              accessibilityLabel={`Aisle ${a.code}, ${a.name}`}
+              accessibilityState={{ selected: a.code === selectedCode }}
+              style={{ position: "absolute", left: (a.position.x + pad - 0.5) * scale, top: (a.position.y + pad - 1.4) * scale, width: (AISLE_W + 1) * scale, height: (a.lengthM + 1.6) * scale }}
+            />
+          ))}
         {pin && <Pin left={(pin.x + pad) * scale} top={(pin.y + pad) * scale} color={c.primary} />}
       </View>
     </View>

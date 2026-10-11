@@ -211,3 +211,16 @@ export interface CartStatus {
   saleId: string | null;
   bill: null | { id: string; billNumber: string; total: number; itemCount: number; savings: number; pointsEarned: number; paidWith: string[]; seconds: number | null };
 }
+
+export interface AisleSummary {
+  code: string;
+  name: string;
+  sequence: number;
+  productCount: number;
+  categories: string[];
+}
+
+export interface AisleContents {
+  aisle: { code: string; name: string };
+  shelves: { shelfCode: string; bay: number; level: number; side: "left" | "right"; products: ProductCard[] }[];
+}

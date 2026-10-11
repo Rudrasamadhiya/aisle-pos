@@ -82,6 +82,9 @@ export default function ProductScreen() {
                   </View>
                 </View>
                 {store.data && <StoreMap width={store.data.floorPlan.width} depth={store.data.floorPlan.depth} aisles={store.data.floorPlan.aisles} target={p.location} height={210} />}
+                <Tappable onPress={() => router.push(`/map?aisle=${p.location!.aisleCode}`)} accessibilityRole="button" style={{ padding: space.md, alignItems: "center", borderTopWidth: 1, borderTopColor: c.border }}>
+                  <Txt variant="caption" tone="primary" style={{ fontFamily: fonts.bodyBold }}>See everything in aisle {p.location.aisleCode} →</Txt>
+                </Tappable>
               </Card>
             ) : (
               <Card><Txt tone="muted">Shelf location not set yet — ask any staff member.</Txt></Card>

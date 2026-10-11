@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { ChevronRight, Cookie, Crown, CupSoda, Gift, MapPin, Milk, QrCode, ScanBarcode, Search, Snowflake, Soup, Sparkles, Sunrise, Wheat, type LucideIcon } from "lucide-react-native";
-import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
+import { ChevronRight, Cookie, Crown, CupSoda, Gift, Map as MapIcon, MapPin, Milk, QrCode, ScanBarcode, Search, Snowflake, Soup, Sparkles, Sunrise, Wheat, type LucideIcon } from "lucide-react-native";
+import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProductTile } from "@/components/product";
@@ -9,6 +9,7 @@ import { TAB_BAR_SPACE } from "@/components/tab-bar";
 import { Card, ErrorState, SectionHeader, Skeleton, Tappable, Txt } from "@/components/ui";
 import { rupees, TIER_LABEL } from "@/lib/format";
 import { useCart, useHome, useStoreInfo } from "@/lib/queries";
+import { centred, useLayout } from "@/lib/layout";
 import { useSession } from "@/lib/session";
 import type { ProductCard } from "@/lib/types";
 import { departmentTint, fonts, radius, space, useTheme } from "@/theme";
@@ -35,9 +36,10 @@ export default function Home() {
   const home = useHome();
   const cart = useCart();
   const units = cart.data?.cart.unitCount ?? 0;
-  // Four department tiles per row, sized in exact pixels so rounding never wraps one.
-  const { width } = useWindowDimensions();
-  const tile = Math.floor((Math.min(width, 600) - space.lg * 2 - space.md * 3) / 4);
+  // Department tiles sized in exact pixels so rounding never wraps one: four per row on a phone, eight on a wide screen.
+  const { content } = useLayout();
+  const perRow = content >= 760 ? 8 : 4;
+  const tile = Math.floor((Math.min(content, perRow === 8 ? content : 600) - space.lg * 2 - space.md * (perRow - 1)) / perRow);
 
   const refresh = () => Promise.all([home.refetch(), store.refetch(), cart.refetch()]);
   const name = home.data?.greetingName ?? customer?.name?.split(" ")[0];
@@ -45,7 +47,7 @@ export default function Home() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + space.md, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+      contentContainerStyle={[centred, { paddingTop: insets.top + space.md, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refresh} tintColor={c.primary} />}
     >
       {/* Store header */}
@@ -79,6 +81,18 @@ export default function Home() {
         <Tappable onPress={() => router.push("/scan")} hitSlop={10} accessibilityLabel="Scan a barcode">
           <ScanBarcode size={22} color={c.primary} />
         </Tappable>
+      </Tappable>
+
+      {/* Store map entry */}
+      <Tappable onPress={() => router.push("/map")} accessibilityRole="button" accessibilityLabel="Find it in store: open the store map" style={{ marginHorizontal: space.lg, marginTop: space.md, flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: c.primarySoft }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" }}>
+          <MapIcon size={20} color={c.onPrimary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Txt variant="bodyStrong">Find it in store</Txt>
+          <Txt variant="caption" tone="muted">Store map, aisle directory and the exact shelf for any product</Txt>
+        </View>
+        <ChevronRight size={20} color={c.primary} />
       </Tappable>
 
       {/* Express checkout hero */}

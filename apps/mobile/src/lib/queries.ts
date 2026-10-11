@@ -6,7 +6,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { useSession } from "./session";
-import type { CartResponse, CartStatus, CheckoutCode, HomeFeed, OrderDetail, OrderSummary, ProductCard, ProductDetail, Profile, StoreInfo } from "./types";
+import type { AisleContents, AisleSummary, CartResponse, CartStatus, CheckoutCode, HomeFeed, OrderDetail, OrderSummary, ProductCard, ProductDetail, Profile, StoreInfo } from "./types";
 
 export const qk = {
   store: ["store"] as const,
@@ -14,6 +14,8 @@ export const qk = {
   search: (q: string, diet: string | null) => ["search", q, diet] as const,
   product: (id: string) => ["product", id] as const,
   category: (slug: string) => ["category", slug] as const,
+  aisles: ["aisles"] as const,
+  aisle: (code: string) => ["aisle", code] as const,
   cart: ["cart"] as const,
   me: ["me"] as const,
   orders: ["orders"] as const,
@@ -50,6 +52,17 @@ export function useProduct(id: string) {
 export function useCategory(slug: string) {
   const { ready } = useSession();
   return useQuery({ queryKey: qk.category(slug), queryFn: () => api<{ category: { name: string }; products: ProductCard[] }>(`/categories/${slug}`), enabled: ready && Boolean(slug) });
+}
+
+/** Store directory: what is in each aisle. Changes only when shelves are re-planned. */
+export function useAisles() {
+  const { ready } = useSession();
+  return useQuery({ queryKey: qk.aisles, queryFn: () => api<{ aisles: AisleSummary[] }>("/aisles").then((r) => r.aisles), enabled: ready, staleTime: 5 * 60_000 });
+}
+
+export function useAisle(code: string | null) {
+  const { ready } = useSession();
+  return useQuery({ queryKey: qk.aisle(code ?? ""), queryFn: () => api<AisleContents>(`/aisles/${code}`), enabled: ready && Boolean(code), staleTime: 60_000 });
 }
 
 export function useCart() {

@@ -40,6 +40,7 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="product/[id]" />
         <Stack.Screen name="category/[slug]" />
+        <Stack.Screen name="map" />
         <Stack.Screen name="order/[id]" />
         <Stack.Screen name="checkout" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom", gestureEnabled: false }} />
         <Stack.Screen name="login" options={{ presentation: "modal" }} />

@@ -33,7 +33,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }]} />
       )}
       <View style={[StyleSheet.absoluteFill, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border, backgroundColor: Platform.OS === "ios" ? (isDark ? "rgba(13,24,20,0.7)" : "rgba(255,255,255,0.75)") : "transparent" }]} />
-      <View style={styles.row}>
+      <View style={[styles.row, { width: "100%", maxWidth: 640, alignSelf: "center" }]}>
         {state.routes.map((route, index) => {
           const name = route.name as keyof typeof ICONS;
           if (!(name in ICONS)) return null;
